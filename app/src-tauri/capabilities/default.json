@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "FireDrill's main window. Deliberately minimal: the frontend can invoke FireDrill's own commands and nothing else. No filesystem plugin, no shell plugin, no HTTP plugin — every privileged action goes through a typed Rust command that enforces the read-only guarantee.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

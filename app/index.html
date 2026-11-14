@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FireDrill</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="titlebar" data-tauri-drag-region></div>
+
+    <main id="app">
+      <header class="masthead">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>FireDrill</h1>
+          <p class="tagline">
+            Backup software tells you the copy succeeded.
+            FireDrill proves the data comes back.
+          </p>
+        </div>
+      </header>
+
+      <section class="panel guarantee">
+        <h2>The guarantee</h2>
+        <ul>
+          <li>Read-only on every source and every backup destination.</li>
+          <li>Restores land only in a size-capped sandbox, and delete themselves.</li>
+          <li>Nothing is ever repaired, moved, or removed. Findings are text.</li>
+          <li>Fully local. No account, no telemetry, no sign-in.</li>
+        </ul>
+        <p class="footnote" id="guarantee-detail">Loading environment…</p>
+      </section>
+
+      <section class="panel">
+        <h2>Prove it</h2>
+        <p class="lede">
+          Point FireDrill at a folder. It will fingerprint every file, restore
+          each one into the sandbox, verify it byte-for-byte, delete the copy,
+          then re-fingerprint the folder and show you that nothing moved.
+        </p>
+        <div class="row">
+          <input
+            id="selftest-path"
+            type="text"
+            spellcheck="false"
+            placeholder="/Volumes/YourBackupDrive/…"
+            aria-label="Folder to verify"
+          />
+          <button id="selftest-run" class="primary">Run selftest</button>
+          <button id="selftest-cancel" class="ghost" hidden>Cancel</button>
+        </div>
+        <div id="selftest-result" class="result" hidden></div>
+      </section>
+
+      <div class="columns">
+        <section class="panel">
+          <h2>Restore sandbox</h2>
+          <dl id="sandbox-facts" class="facts"></dl>
+          <button id="sandbox-purge" class="ghost">Purge now</button>
+        </section>
+
+        <section class="panel">
+          <h2>External tools</h2>
+          <p class="lede">
+            A missing tool disables a check. It never causes a failure, and a
+            check that could not run is never reported as a pass.
+          </p>
+          <ul id="tools" class="tools"></ul>
+        </section>
+      </div>
+
+      <footer class="colophon">
+        <span id="engine-line"></span>
+        <span class="phase">Phase 0 — engine, storage, and the read-only I/O layer</span>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

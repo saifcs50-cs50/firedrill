@@ -1,0 +1,37 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# SAFETY LAYER 2 — the compiler rejects the mutating filesystem API.
+#
+# FireDrill is strictly read-only on every source and every backup destination.
+# `crates/fd-io` is the ONLY crate permitted to mutate the filesystem, and it
+# may only ever mutate paths inside its own sandbox.
+#
+# Every entry below is warn-by-default and promoted to a hard error by the
+# `-D warnings` used in scripts/check.sh, so any other crate that so much as
+# NAMES one of these fails the build.
+#
+# Inside fd-io the legitimately-writing functions carry an explicit
+# `#[allow(clippy::disallowed_methods)]`. crates/fd-io/tests/no_write_api.rs
+# asserts the EXACT COUNT of those attributes across the workspace, so adding
+# one turns a test red instead of passing silently.
+# ─────────────────────────────────────────────────────────────────────────────
+
+disallowed-methods = [
+  { path = "std::fs::remove_file",     reason = "sources and backups are never deleted; sandbox cleanup lives in fd-io::sandbox" },
+  { path = "std::fs::remove_dir",      reason = "sources and backups are never deleted; sandbox cleanup lives in fd-io::sandbox" },
+  { path = "std::fs::remove_dir_all",  reason = "sources and backups are never deleted; sandbox cleanup lives in fd-io::sandbox" },
+  { path = "std::fs::rename",          reason = "FireDrill never moves or renames user data" },
+  { path = "std::fs::copy",            reason = "restores go through fd-io::Sandbox::restore_copy, which requires a Reservation" },
+  { path = "std::fs::write",           reason = "all writes go through fd-io" },
+  { path = "std::fs::create_dir",      reason = "directory creation goes through fd-io::appdir" },
+  { path = "std::fs::create_dir_all",  reason = "directory creation goes through fd-io::appdir" },
+  { path = "std::fs::set_permissions", reason = "FireDrill never alters permissions on user data" },
+  { path = "std::fs::hard_link",       reason = "FireDrill never alters the source directory structure" },
+  { path = "std::fs::soft_link",       reason = "FireDrill never alters the source directory structure" },
+  { path = "std::os::unix::fs::symlink", reason = "FireDrill never alters the source directory structure" },
+  { path = "std::fs::File::create",    reason = "file creation goes through fd-io::Sandbox, which enforces containment and O_EXCL" },
+  { path = "std::fs::File::create_new", reason = "file creation goes through fd-io::Sandbox, which enforces containment and O_EXCL" },
+]
+
+disallowed-types = [
+  { path = "std::fs::OpenOptions", reason = "the only writable handle in FireDrill is fd-io::SandboxFile; sources open via fd-io::open_read (O_RDONLY)" },
+]

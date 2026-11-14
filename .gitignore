@@ -1,0 +1,36 @@
+/target
+**/target
+node_modules
+/app/dist
+/app/src-tauri/target
+.DS_Store
+.env
+*.p12
+*.pem
+/fixtures/build
+/out
+
+# --- added for the public repo ---
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+keystore.properties
+local.properties
+google-services.json
+*.apk
+*.aab
+*.log
+.DS_Store
+node_modules/
+build/
+dist/
+target/
+.gradle/
+.idea/
+__pycache__/
+
+# Tauri regenerates these schemas on every build
+/app/src-tauri/gen/

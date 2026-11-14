@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/fd-io",
+    "crates/fd-platform",
+    "crates/fd-tools",
+    "crates/fd-store",
+    "crates/fd-core",
+    "crates/fd-cli",
+]
+# The Tauri app is deliberately OUTSIDE the workspace: `tauri::generate_context!`
+# needs a built frontend at compile time, and the engine must stay testable
+# without ever building the UI. See the README.
+exclude = ["app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/saifcs50-cs50/firedrill"
+
+[workspace.dependencies]
+fd-io = { path = "crates/fd-io" }
+fd-platform = { path = "crates/fd-platform" }
+fd-tools = { path = "crates/fd-tools" }
+fd-store = { path = "crates/fd-store" }
+fd-core = { path = "crates/fd-core" }
+
+sha2 = "0.11"
+walkdir = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.40", features = ["bundled"] }
+rusqlite_migration = "2.6"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

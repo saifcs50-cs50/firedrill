@@ -1,0 +1,18 @@
+[package]
+name = "fd-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "firedrill"
+path = "src/main.rs"
+
+[dependencies]
+fd-core.workspace = true
+fd-io.workspace = true
+fd-platform.workspace = true
+fd-store.workspace = true
+fd-tools.workspace = true
+serde_json.workspace = true

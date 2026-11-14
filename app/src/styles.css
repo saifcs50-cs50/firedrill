@@ -1,0 +1,148 @@
+/* FireDrill — calm, technical, legible. The product's job is to be trusted,
+   so the interface reads like an instrument rather than a dashboard. */
+
+:root {
+  --bg: #f7f7f5;
+  --panel: #ffffff;
+  --border: #e2e1dd;
+  --ink: #16181d;
+  --ink-soft: #5f6570;
+  --ink-faint: #8b919c;
+  --accent: #c2410c;
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111318;
+    --panel: #181b21;
+    --border: #272b33;
+    --ink: #e8e9ec;
+    --ink-soft: #a2a8b4;
+    --ink-faint: #737a87;
+    --accent: #f08a2e;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Room for the transparent macOS title bar, and a draggable region. */
+.titlebar { height: 28px; width: 100%; }
+
+#app { max-width: 900px; margin: 0 auto; padding: 4px 28px 40px; }
+
+.masthead { display: flex; gap: 16px; align-items: center; margin-bottom: 24px; }
+
+.mark {
+  width: 44px; height: 44px; flex: none;
+  border-radius: 12px;
+  background: #111318;
+  position: relative;
+}
+.mark::before,
+.mark::after { content: ""; position: absolute; border-radius: 50%; }
+.mark::before {
+  inset: 7px; border: 3px solid var(--accent);
+}
+.mark::after {
+  inset: 16px; background: #e14a2c;
+}
+
+h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 13px; margin: 0 0 10px; text-transform: uppercase;
+     letter-spacing: 0.07em; color: var(--ink-faint); font-weight: 600; }
+.tagline { margin: 2px 0 0; color: var(--ink-soft); max-width: 52ch; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.guarantee ul { margin: 0; padding-left: 18px; }
+.guarantee li { margin-bottom: 4px; }
+
+.lede { margin: 0 0 12px; color: var(--ink-soft); max-width: 62ch; }
+.footnote { margin: 12px 0 0; font-family: var(--mono); font-size: 11.5px;
+            color: var(--ink-faint); word-break: break-all; }
+
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+
+.row { display: flex; gap: 8px; }
+input[type="text"] {
+  flex: 1; min-width: 0;
+  font-family: var(--mono); font-size: 12.5px;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+button {
+  font: inherit; font-weight: 550;
+  padding: 8px 16px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button.primary { background: var(--accent); color: #fff; }
+button.primary:disabled { opacity: 0.5; cursor: progress; }
+button.ghost { background: transparent; color: var(--ink-soft); border-color: var(--border); }
+button.ghost:hover { color: var(--ink); }
+
+.result { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+.verdict { font-weight: 650; display: flex; align-items: baseline; gap: 8px; }
+.verdict.ok { color: var(--ok); }
+.verdict.bad { color: var(--bad); }
+.verdict.partial { color: var(--warn); }
+.verdict small { font-weight: 400; color: var(--ink-soft); }
+
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0 0 14px; }
+.facts dt { color: var(--ink-faint); }
+.facts dd { margin: 0; font-family: var(--mono); font-size: 12.5px; }
+
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+           gap: 10px; margin-top: 12px; }
+.metric { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.metric b { display: block; font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.metric span { font-size: 11.5px; color: var(--ink-faint); }
+
+.tools { list-style: none; margin: 0; padding: 0; }
+.tools li { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.tools li:last-child { border-bottom: 0; }
+.tools .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; }
+.tools .dot.on { background: var(--ok); }
+.tools .dot.off { background: var(--warn); }
+.tools code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-faint);
+              display: block; margin-top: 2px; }
+
+.diffs { font-family: var(--mono); font-size: 11.5px; color: var(--bad);
+         margin: 10px 0 0; padding-left: 18px; }
+
+.note { margin-top: 10px; color: var(--warn); font-size: 12.5px; }
+.error { color: var(--bad); }
+
+.colophon { display: flex; justify-content: space-between; gap: 16px;
+            font-size: 11.5px; color: var(--ink-faint); padding-top: 4px; }
+.colophon span { font-family: var(--mono); }

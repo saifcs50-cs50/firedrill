@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+      FireDrill is NOT sandboxed. It has to read arbitrary user-chosen volumes
+      and backup destinations, which the App Sandbox exists to prevent. Access
+      is instead gated by the user's explicit Full Disk Access grant, which they
+      can inspect and revoke in System Settings at any time.
+
+      Note that macOS has no read-only variant of Full Disk Access: the grant
+      confers write access too. FireDrill's read-only guarantee is enforced by
+      its own architecture, not by the operating system. See the README.
+    -->
+    <key>com.apple.security.app-sandbox</key>
+    <false/>
+
+    <!-- No network entitlement of any kind. FireDrill is fully local: no
+         account, no telemetry, no sign-in. That is a product commitment, and
+         its absence here is what makes the commitment checkable. -->
+</dict>
+</plist>
