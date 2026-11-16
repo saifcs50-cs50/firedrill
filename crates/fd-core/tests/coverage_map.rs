@@ -38,7 +38,7 @@ fn scenario() -> Scenario {
     write_file(&home.join("Documents/invoices/0042.txt"), &vec![b'b'; 4096]);
     write_file(&home.join("Documents/contracts/msa.pdf"), &vec![b'c'; 8192]);
 
-    // Not backed up — the 400 GB of client footage, in miniature.
+    // Not backed up: the 400 GB of client footage, in miniature.
     write_file(
         &home.join("Projects/wedding/footage/a.mov"),
         &vec![b'd'; 400_000],

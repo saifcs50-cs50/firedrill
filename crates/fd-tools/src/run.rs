@@ -59,7 +59,7 @@ impl std::error::Error for ToolError {}
 impl ToolError {
     /// Whether this represents a missing capability rather than a real fault.
     ///
-    /// Callers use it to record `skipped_no_tool` instead of a drill failure —
+    /// Callers use it to record `skipped_no_tool` instead of a drill failure:
     /// a drill that could not run a check must never be reported as a pass, and
     /// must never be reported as a corruption finding either.
     pub fn is_missing_capability(&self) -> bool {

@@ -1,4 +1,4 @@
-//! `firedrill` — the headless engine.
+//! `firedrill`: the headless engine.
 //!
 //! Everything the GUI can do, the CLI can do first. This exists so each phase
 //! can be demonstrated against real data with reproducible terminal output,

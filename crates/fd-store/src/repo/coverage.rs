@@ -191,8 +191,8 @@ impl CoverageTotals {
 
 /// Roll up one scan.
 ///
-/// Entries nest — `Documents`, `Documents/Media` and `Documents/Media/DCIM`
-/// can all be rows — so summing `size_bytes` counts the same bytes once per
+/// Entries nest (`Documents`, `Documents/Media` and `Documents/Media/DCIM`
+/// can all be rows), so summing `size_bytes` counts the same bytes once per
 /// level. It once reported 966.5 GB uncovered on a disk holding 477 GB. Each
 /// byte is attributed to the deepest entry holding it instead; see
 /// [`exclusive_sizes`].
@@ -240,7 +240,7 @@ pub fn totals(db: &Db, scan_id: i64) -> Result<CoverageTotals, StoreError> {
 ///
 /// Returns one value per input, in input order. An entry's parent is its
 /// nearest ancestor *that is itself an entry*, found by trimming whole path
-/// components — so `/r/Ab` is never mistaken for a child of `/r/A`, which a
+/// components, so `/r/Ab` is never mistaken for a child of `/r/A`, which a
 /// string-prefix test would do.
 pub fn exclusive_sizes(entries: &[(&str, u64)]) -> Vec<u64> {
     let index: HashMap<&str, usize> = entries

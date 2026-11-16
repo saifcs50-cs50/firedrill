@@ -2,7 +2,7 @@
 //!
 //! This module writes to disk, so it carries the allow that production code may
 //! not. `tests/no_write_api.rs` counts allows in `src/` directories only, and
-//! separately asserts that no production file outside `raw.rs` has one — test
+//! separately asserts that no production file outside `raw.rs` has one; test
 //! fixtures needing to create files is expected; production code needing to is
 //! the thing being guarded against.
 #![allow(clippy::disallowed_methods)]

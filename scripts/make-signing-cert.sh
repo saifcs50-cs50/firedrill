@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# ─────────────────────────────────────────────────────────────────────────────
 # Create a stable self-signed code-signing identity for FireDrill.
 #
 # WHY THIS EXISTS
@@ -17,7 +16,6 @@
 #
 # This identity is for local development only. It is not an Apple Developer ID
 # and produces builds that only your own machine trusts.
-# ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
 IDENTITY_NAME="${FIREDRILL_SIGNING_IDENTITY:-FireDrill Dev}"

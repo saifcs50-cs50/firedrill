@@ -63,7 +63,7 @@ pub struct NewDestination {
 ///
 /// Identity is `(root_path, kind)`. Re-detecting refreshes confidence,
 /// evidence, and freshness but never resurrects a destination the user
-/// disabled — `enabled` is deliberately absent from the update list.
+/// disabled; `enabled` is deliberately absent from the update list.
 pub fn upsert(db: &Db, destination: &NewDestination) -> Result<i64, StoreError> {
     let now = now_utc();
     let evidence =
@@ -157,12 +157,12 @@ pub fn set_enabled(db: &Db, id: i64, enabled: bool) -> Result<(), StoreError> {
 /// How many independent places hold copies.
 ///
 /// Independence is by physical disk, falling back to the destination's own
-/// root when the volume is unknown. Two destinations on one drive count once —
+/// root when the volume is unknown. Two destinations on one drive count once;
 /// that is the whole point, and it is what makes the 3-2-1 audit refuse to
 /// report a false green for a partitioned disk.
 ///
 /// The disk is only trusted while its volume is mounted, because BSD disk
-/// identifiers are recycled — the same rule as
+/// identifiers are recycled, the same rule as
 /// [`crate::repo::volumes::hardware_key`].
 pub fn independent_locations(db: &Db) -> Result<usize, StoreError> {
     let mut keys: Vec<String> = Vec::new();

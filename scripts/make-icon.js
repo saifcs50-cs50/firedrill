@@ -1,7 +1,7 @@
 // Generate FireDrill's app icon as a 1024x1024 PNG, with no dependencies.
 //
 // `cargo tauri icon` needs one square source image and produces the whole set
-// including the .icns, in pure Rust — no Xcode, no iconutil. This script makes
+// including the .icns, in pure Rust, no Xcode, no iconutil. This script makes
 // that source image so icon generation never depends on a binary asset checked
 // into the repo.
 import { deflateSync, crc32 } from "node:zlib";

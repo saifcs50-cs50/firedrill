@@ -1,4 +1,4 @@
-//! `firedrill doctor` — one screen that says whether FireDrill can work here.
+//! `firedrill doctor`: one screen that says whether FireDrill can work here.
 
 use super::{app_support, heading};
 use fd_io::human;

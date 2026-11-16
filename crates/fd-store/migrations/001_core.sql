@@ -1,5 +1,4 @@
--- ─────────────────────────────────────────────────────────────────────────────
--- 001_core — Phase 0
+-- 001_core (Phase 0)
 --
 -- Forward-only. Never edit a migration that has shipped; add the next number.
 -- Connection-level pragmas (WAL, foreign_keys, busy_timeout) are set in db.rs,
@@ -8,7 +7,6 @@
 -- All timestamps are ISO-8601 UTC text ("2026-08-24T14:03:11Z"). SQLite has no
 -- date type; storing a uniform, sortable, unambiguous string is worth more than
 -- an integer epoch that every reader has to guess the unit of.
--- ─────────────────────────────────────────────────────────────────────────────
 
 CREATE TABLE settings (
     key          TEXT PRIMARY KEY,

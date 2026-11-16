@@ -2,7 +2,7 @@
 //!
 //! Hashing is the primitive underneath both the integrity index and the level-1
 //! drill verification, so it reads in bounded chunks, reports progress, and
-//! honours cancellation — a 400 GB footage folder must never be an
+//! honours cancellation: a 400 GB footage folder must never be an
 //! uninterruptible operation.
 
 use crate::cancel::{CancelToken, Progress};

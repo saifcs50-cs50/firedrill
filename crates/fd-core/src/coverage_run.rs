@@ -70,7 +70,7 @@ pub struct CoverageRun {
     pub context: ScanContext,
 }
 
-/// Map coverage for `root` — the home directory when `None` — and record it.
+/// Map coverage for `root`, the home directory when `None`, and record it.
 ///
 /// A cancelled walk that had read nothing yet comes back `Ok` with
 /// `stored.map.cancelled` set; one cancelled later comes back as
@@ -149,7 +149,7 @@ pub fn run(
 }
 
 /// Read a stored context back. `None` when it was never written or will not
-/// parse — both of which mean "not recorded", never "nothing was blocked".
+/// parse, both of which mean "not recorded", never "nothing was blocked".
 pub fn stored_context(json: Option<&str>) -> Option<ScanContext> {
     serde_json::from_str(json?).ok()
 }

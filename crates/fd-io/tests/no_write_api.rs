@@ -1,4 +1,4 @@
-//! Safety layer 3 — the gates Clippy cannot enforce.
+//! Safety layer 3: the gates Clippy cannot enforce.
 //!
 //! Clippy's `disallowed_methods` catches `std::fs::remove_file`. It does not
 //! catch `libc::unlink`, and it does not notice when someone silences it with
@@ -92,7 +92,7 @@ fn collect_rs(dir: &Path, out: &mut Vec<PathBuf>) {
 
 /// Substring match that will not fire in the middle of a longer identifier.
 ///
-/// Written after a bare `contains("nix::")` matched `std::os::unix::fs` — a
+/// Written after a bare `contains("nix::")` matched `std::os::unix::fs`, a
 /// read-only import. A gate that cries wolf gets deleted, so it has to be right.
 fn contains_token(line: &str, needle: &str) -> bool {
     let mut from = 0;

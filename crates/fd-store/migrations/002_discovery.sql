@@ -1,8 +1,6 @@
--- ─────────────────────────────────────────────────────────────────────────────
--- 002_discovery — Phase 1
+-- 002_discovery (Phase 1)
 --
 -- Backup destinations, the coverage map, and exclusions.
--- ─────────────────────────────────────────────────────────────────────────────
 
 -- A place backups are believed to live.
 --

@@ -1,4 +1,4 @@
-//! `firedrill db` — database location and schema state.
+//! `firedrill db`: database location and schema state.
 
 use super::{app_support, heading};
 

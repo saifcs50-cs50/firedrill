@@ -1,5 +1,4 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# SAFETY LAYER 2 — the compiler rejects the mutating filesystem API.
+# SAFETY LAYER 2: the compiler rejects the mutating filesystem API.
 #
 # FireDrill is strictly read-only on every source and every backup destination.
 # `crates/fd-io` is the ONLY crate permitted to mutate the filesystem, and it
@@ -13,7 +12,6 @@
 # `#[allow(clippy::disallowed_methods)]`. crates/fd-io/tests/no_write_api.rs
 # asserts the EXACT COUNT of those attributes across the workspace, so adding
 # one turns a test red instead of passing silently.
-# ─────────────────────────────────────────────────────────────────────────────
 
 disallowed-methods = [
   { path = "std::fs::remove_file",     reason = "sources and backups are never deleted; sandbox cleanup lives in fd-io::sandbox" },

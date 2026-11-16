@@ -1,4 +1,4 @@
-//! # fd-store — SQLite persistence
+//! # fd-store: SQLite persistence
 //!
 //! Schema is versioned from day one with forward-only migrations. A shipped
 //! migration is never edited; the next number is added instead.

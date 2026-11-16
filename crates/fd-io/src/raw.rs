@@ -9,7 +9,7 @@
 //!
 //! Every caller is inside `crate::sandbox` or `crate::appdir`, both of which
 //! containment-check the path before calling in here. Nothing in this module
-//! validates anything itself — that is the callers' job, and keeping this file
+//! validates anything itself; that is the callers' job, and keeping this file
 //! free of logic is what makes it auditable at a glance.
 
 use std::fs::File;

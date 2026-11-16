@@ -4,8 +4,8 @@
 //! this machine is not backed up anywhere?*
 //!
 //! It works by walking the source once, rolling up recursive size, file count,
-//! and newest modification time per directory, then — for each directory big
-//! enough to matter — resolving where that directory *would* live inside each
+//! and newest modification time per directory, then, for each directory big
+//! enough to matter, resolving where that directory *would* live inside each
 //! detected destination and spot-checking whether a sample of its files is
 //! actually there.
 //!
@@ -23,7 +23,7 @@ use std::time::SystemTime;
 #[derive(Debug, Clone, Copy)]
 pub struct CoverageOptions {
     /// How many levels below the root to classify. Deeper is slower and,
-    /// past a point, less useful — nobody needs to be told about a gap five
+    /// past a point, less useful; nobody needs to be told about a gap five
     /// directories inside a project.
     pub max_depth: usize,
     /// Directories smaller than this are rolled into their parent rather than
@@ -55,7 +55,7 @@ pub enum CoverageStatus {
     Uncovered,
     /// Deliberately not backed up.
     Excluded,
-    /// Could not be determined — usually permission denied.
+    /// Could not be determined, usually permission denied.
     Unknown,
 }
 
@@ -90,7 +90,7 @@ impl CoverageStatus {
 
 /// How exposed a directory is, for ranking gaps worst first.
 ///
-/// Size dominates, but recency breaks ties — 400 GB of footage touched this
+/// Size dominates, but recency breaks ties: 400 GB of footage touched this
 /// week matters more than 400 GB of an archive nobody has opened in years.
 /// Shared by [`CoverageEntry::exposure`] and anything ranking stored rows, so
 /// the CLI and the app list gaps in the same order.
@@ -146,7 +146,7 @@ pub struct CoverageEntry {
 impl CoverageEntry {
     /// How exposed this directory is, for ranking.
     ///
-    /// Size dominates, but recency breaks ties — 400 GB of footage touched this
+    /// Size dominates, but recency breaks ties: 400 GB of footage touched this
     /// week matters more than 400 GB of an archive nobody has opened in years.
     pub fn exposure(&self) -> u64 {
         exposure(
@@ -318,7 +318,7 @@ pub fn scan(
         ..Default::default()
     };
 
-    // ── One walk, rolling every file up into each of its ancestors ───────────
+    // One walk, rolling every file up into each of its ancestors
     for entry in root.walk(WalkOptions::files().with_hidden(), cancel) {
         let entry = match entry {
             Ok(entry) => entry,
@@ -348,7 +348,7 @@ pub fn scan(
             continue;
         };
 
-        // Attribute this file to every ancestor within the reporting depth —
+        // Attribute this file to every ancestor within the reporting depth:
         // the shallowest ones. `ancestors()` yields the nearest first, so a
         // `take(max_depth)` here once credited a deeply nested file to its four
         // nearest folders and never to the top-level folder it lives in, which
@@ -384,7 +384,7 @@ pub fn scan(
     map.dirs_walked = stats.len() as u64;
     progress(map.files_walked, map.dirs_walked);
 
-    // ── Classify each directory big enough to matter ─────────────────────────
+    // Classify each directory big enough to matter
     let mut entries = Vec::new();
 
     for (relative, bucket) in stats.iter() {
@@ -497,8 +497,8 @@ fn canonicalize_or_keep(path: &Path) -> PathBuf {
 /// Pick a sample that looks where problems actually live.
 ///
 /// Newest and largest first, then a spread across the rest. Corruption and
-/// misconfiguration cluster at the edges — a file added after the last backup
-/// ran, or one too big for a quota — and a purely random sample walks straight
+/// misconfiguration cluster at the edges (a file added after the last backup
+/// ran, or one too big for a quota) and a purely random sample walks straight
 /// past both.
 fn select_sample(candidates: &[Candidate], want: usize) -> Vec<Candidate> {
     if candidates.len() <= want {
@@ -823,9 +823,7 @@ mod tests {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Persistence
-// ─────────────────────────────────────────────────────────────────────────────
 
 use fd_store::repo::coverage as coverage_repo;
 use fd_store::repo::scans::{self, ScanKind, ScanStatus};

@@ -15,11 +15,11 @@ pub const SCHEMA_VERSION: usize = 3;
 /// Every migration, in order. Append only.
 fn migrations() -> Migrations<'static> {
     Migrations::new(vec![
-        // 001 — Phase 0: settings, tool probes, volumes, scans.
+        // 001 (Phase 0): settings, tool probes, volumes, scans.
         M::up(include_str!("../migrations/001_core.sql")),
-        // 002 — Phase 1: destinations, coverage map, exclusions.
+        // 002 (Phase 1): destinations, coverage map, exclusions.
         M::up(include_str!("../migrations/002_discovery.sql")),
-        // 003 — Phase 1: what a scan could and could not inspect.
+        // 003 (Phase 1): what a scan could and could not inspect.
         M::up(include_str!("../migrations/003_scan_context.sql")),
     ])
 }

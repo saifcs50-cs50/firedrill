@@ -68,7 +68,7 @@ pub struct ScanRow {
     pub finished_utc: Option<String>,
     pub error: Option<String>,
     /// JSON: what the scan could and could not inspect. `None` for scans that
-    /// predate migration 003 — which is "not recorded", never "nothing blocked".
+    /// predate migration 003, which is "not recorded", never "nothing blocked".
     pub context: Option<String>,
 }
 

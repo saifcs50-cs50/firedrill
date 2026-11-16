@@ -1,4 +1,4 @@
-//! `firedrill sandbox [purge]` — sandbox state and headroom.
+//! `firedrill sandbox [purge]`: sandbox state and headroom.
 
 use super::{app_support, heading};
 use fd_io::{human, Sandbox, SandboxConfig};

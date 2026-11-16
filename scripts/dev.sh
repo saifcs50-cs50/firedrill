@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Start the app in development mode.
 #
-# Checks the things that silently produce a confusing failure — missing node
-# modules, a missing signing identity — before handing over to Tauri.
+# Checks the things that silently produce a confusing failure (missing node
+# modules, a missing signing identity) before handing over to Tauri.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

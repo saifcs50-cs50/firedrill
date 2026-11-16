@@ -1,8 +1,8 @@
 //! The read-only proof, as a reusable operation.
 //!
 //! Safety layer 4 run against real data rather than a fixture. It fingerprints
-//! a directory, performs a complete drill over it — walk, stat, hash, restore
-//! into the sandbox, re-hash, compare, delete — then fingerprints again and
+//! a directory, performs a complete drill over it (walk, stat, hash, restore
+//! into the sandbox, re-hash, compare, delete), then fingerprints again and
 //! reports whether anything moved.
 //!
 //! Lives here rather than in the CLI so the terminal and the UI run the *same*
@@ -33,7 +33,7 @@ impl Default for SelftestLimits {
     }
 }
 
-/// Everything an accidental write would disturb — including inode and mode,
+/// Everything an accidental write would disturb, including inode and mode,
 /// which a size-and-mtime check would miss.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct Fingerprint {
@@ -49,7 +49,7 @@ struct Fingerprint {
 pub struct Skipped {
     /// macOS refused access. Usually means Full Disk Access is not granted.
     pub denied: usize,
-    /// Anything else — a vanished file, an I/O error on a failing disk.
+    /// Anything else: a vanished file, an I/O error on a failing disk.
     pub other: usize,
 }
 
@@ -78,7 +78,7 @@ pub struct SelftestReport {
     pub differences: Vec<String>,
     /// Bytes still sitting in the sandbox afterwards. Should always be zero.
     pub sandbox_residue: u64,
-    /// Set when the drill stopped early — space, cancellation, or a limit.
+    /// Set when the drill stopped early: space, cancellation, or a limit.
     pub stopped_early: Option<String>,
     pub engine: String,
 }
@@ -211,7 +211,7 @@ pub fn run(
             Err(_) => mismatched += 1,
         }
 
-        // Verify, hash, then delete — the sandbox never accumulates.
+        // Verify, hash, then delete; the sandbox never accumulates.
         let _ = copy.delete();
     }
 
@@ -255,7 +255,7 @@ fn fingerprint(
         let entry = match entry {
             Ok(e) => e,
             // An unreadable entry is a fact about the filesystem, not a reason
-            // to abandon the proof for everything else — but it is reported.
+            // to abandon the proof for everything else, but it is reported.
             Err(e) if e.is_permission_denied() => {
                 skipped.denied += 1;
                 continue;

@@ -1,4 +1,4 @@
-//! # fd-core — FireDrill's domain logic
+//! # fd-core: FireDrill's domain logic
 //!
 //! Coverage classification, drill sampling, verification, integrity scanning,
 //! scoring, and reports live here. This crate reaches the filesystem only

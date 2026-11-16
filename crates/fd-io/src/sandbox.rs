@@ -1,4 +1,4 @@
-//! The restore sandbox — the only writable surface in FireDrill.
+//! The restore sandbox: the only writable surface in FireDrill.
 //!
 //! Restores land here and nowhere else. Never in place, never over an existing
 //! file, never without a free-space check first, and never left behind.
@@ -157,7 +157,7 @@ impl Sandbox {
     ///
     /// Requires a [`Reservation`], so this cannot be reached without the
     /// free-space check having passed. Creates with `O_EXCL`, then re-verifies
-    /// that the *created* path is still inside the sandbox — checking after
+    /// that the *created* path is still inside the sandbox; checking after
     /// creation is what catches a symlink planted between check and use.
     ///
     /// On cancellation or any error the partial file is removed before
@@ -376,7 +376,7 @@ impl Reservation {
 }
 
 /// A path inside the sandbox. Unlike [`SourcePath`], this one converts to
-/// `&Path` on purpose — see the module docs.
+/// `&Path` on purpose; see the module docs.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SandboxPath(PathBuf);
 

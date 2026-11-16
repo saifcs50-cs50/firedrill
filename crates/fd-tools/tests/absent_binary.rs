@@ -7,7 +7,7 @@
 //!
 //! This file creates a fixture directory, so it carries the allow that
 //! production code may not. The write-surface audit counts suppressions in
-//! `src/` only — a test needing to create a directory is expected; production
+//! `src/` only: a test needing to create a directory is expected; production
 //! code needing to is the thing being guarded against.
 #![allow(clippy::disallowed_methods)]
 

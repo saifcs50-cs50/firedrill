@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# ─────────────────────────────────────────────────────────────────────────────
 # Build a realistic source tree and a mountable fake backup destination.
 #
 # WHY THIS EXISTS
@@ -12,7 +11,7 @@
 # So this creates one: a sparse disk image, mounted as its own volume, holding
 # structurally accurate Time Machine and Carbon Copy Cloner backup trees with
 # real media files in them. Drills against it perform real I/O across a real
-# volume boundary — the only thing synthetic is who made the backup.
+# volume boundary; the only thing synthetic is who made the backup.
 #
 # It also plants deliberate damage (a byte-flipped video, a truncated image, a
 # file whose bytes changed while its mtime did not) so that detection can be
@@ -21,7 +20,7 @@
 # TWO VOLUMES, AND WHY
 #
 # macOS TCC-protects any volume it recognises as a Time Machine destination, and
-# the protection covers the WHOLE VOLUME, not just the backup folder — `ls` on
+# the protection covers the WHOLE VOLUME, not just the backup folder; `ls` on
 # the root fails with EPERM. Measured on macOS 26.5.2, the exact trigger is the
 # `Latest` symlink inside `Backups.backupdb/<host>/`; the tree and the
 # `.com.apple.timemachine.supported` marker alone do not trigger it.
@@ -31,13 +30,12 @@
 #   FireDrillBackup  CCC and generic backup shapes. Stays readable without
 #                    Full Disk Access, so most work needs no TCC grant.
 #   FireDrillTM      The Time Machine shape. Becomes unreadable the moment it
-#                    is finished, which is exactly the real-world condition —
+#                    is finished, which is exactly the real-world condition,
 #                    and therefore the right way to test the PermissionDenied
 #                    degradation path.
 #
 #     ./fixtures/make-fixtures.sh          build and mount
 #     ./fixtures/make-fixtures.sh clean    unmount and delete
-# ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -75,7 +73,7 @@ command -v ffmpeg >/dev/null 2>&1 && have_ffmpeg=1
 
 mkdir -p "$BUILD"
 
-# ── Source tree ──────────────────────────────────────────────────────────────
+# Source tree
 echo "→ Building source tree at $SOURCE"
 rm -rf "$SOURCE"
 mkdir -p "$SOURCE/Documents/invoices" \
@@ -116,7 +114,7 @@ else
     echo "   Decode verification cannot be demonstrated without it: brew install ffmpeg"
 fi
 
-# ── Volume 1: readable backup shapes ─────────────────────────────────────────
+# Volume 1: readable backup shapes
 if [[ ! -f "$IMAGE" ]]; then
     echo "→ Creating a 3 GB sparse image for the readable backup volume"
     hdiutil create -size 3g -fs "HFS+" -volname "$VOLUME_NAME" \
@@ -139,7 +137,7 @@ PLAIN_ROOT="$MOUNT/nightly-rsync"
 mkdir -p "$PLAIN_ROOT"
 ditto "$SOURCE/Documents" "$PLAIN_ROOT/Documents" 2>/dev/null
 
-# ── Volume 2: the Time Machine shape ─────────────────────────────────────────
+# Volume 2: the Time Machine shape
 if [[ ! -f "$TM_IMAGE" ]]; then
     echo "→ Creating a 3 GB sparse image for the Time Machine volume"
     hdiutil create -size 3g -fs "HFS+" -volname "$TM_VOLUME_NAME" \
@@ -158,7 +156,7 @@ for stamp in "2026-08-20-031500" "2026-08-23-041200"; do
 done
 touch "$TM_MOUNT/.com.apple.timemachine.supported"
 
-# ── Deliberate damage ────────────────────────────────────────────────────────
+# Deliberate damage
 # Detection has to be proven to FIRE, not merely proven not to crash.
 # Planted BEFORE the `Latest` symlink, because that symlink locks the volume.
 echo "→ Planting known damage in the older Time Machine snapshot"
@@ -172,7 +170,7 @@ if [[ -f "$ROT" ]]; then
     touch -t "$STAMP" "$ROT"
 fi
 
-# 2. A video that copies fine and decodes corrupt — the failure that matters
+# 2. A video that copies fine and decodes corrupt: the failure that matters
 #    most to a video editor, and the one only a decode check catches.
 VID="$OLD/Projects/wedding-2026/exports/ceremony.mp4"
 if [[ -f "$VID" ]]; then
@@ -191,7 +189,7 @@ fi
 printf 'This exists only on the source. No backup has ever seen it.\n' \
     > "$SOURCE/Projects/brand-film/uncovered-note.txt"
 
-# ── The lock trigger, applied last ───────────────────────────────────────────
+# The lock trigger, applied last
 # From here on the TM volume is unreadable without Full Disk Access.
 echo "→ Creating the 'Latest' symlink (this locks $TM_MOUNT behind TCC)"
 ln -sfn "2026-08-23-041200" "$TM_ROOT/Latest"

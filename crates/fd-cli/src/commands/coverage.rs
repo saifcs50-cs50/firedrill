@@ -1,4 +1,4 @@
-//! `firedrill coverage [DIR]` — what on this machine is not backed up.
+//! `firedrill coverage [DIR]`: what on this machine is not backed up.
 
 use super::{app_support, heading};
 use fd_core::coverage::CoverageOptions;

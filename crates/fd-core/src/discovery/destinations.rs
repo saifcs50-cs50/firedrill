@@ -412,7 +412,7 @@ fn list_children(directory: &Path) -> Result<Vec<Child>, IoError> {
 
     // An unreadable directory yields no children AND an error. Returning the
     // error rather than an empty list is what keeps "not allowed to look"
-    // distinct from "nothing here" — the distinction this whole product rests on.
+    // distinct from "nothing here", the distinction this whole product rests on.
     match (children.is_empty(), first_error) {
         (true, Some(error)) => Err(error),
         _ => Ok(children),

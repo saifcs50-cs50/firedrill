@@ -1,4 +1,4 @@
-//! Phase 1 — discovery.
+//! Phase 1: discovery.
 //!
 //! What volumes exist, which of them hold backups, and what on this machine is
 //! actually covered by one.

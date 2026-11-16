@@ -89,7 +89,7 @@ mod tests {
     #[test]
     fn the_stub_refuses_rather_than_guessing() {
         // A port begins by replacing the stub. Until then it must never invent
-        // a plausible-looking path — a wrong Application Support directory is a
+        // a plausible-looking path; a wrong Application Support directory is a
         // silent data-loss bug waiting for someone to file.
         let stub = stub::Stub::new();
         assert!(matches!(

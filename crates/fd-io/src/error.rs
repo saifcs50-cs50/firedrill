@@ -88,7 +88,7 @@ impl IoError {
     /// Whether this is macOS refusing access rather than an absence of data.
     ///
     /// The distinction is load-bearing. A scan that could not read a directory
-    /// must never be reported as a scan that found nothing there — that is
+    /// must never be reported as a scan that found nothing there; that is
     /// precisely the false reassurance FireDrill exists to eliminate.
     pub fn is_permission_denied(&self) -> bool {
         matches!(self, Self::PermissionDenied { .. })

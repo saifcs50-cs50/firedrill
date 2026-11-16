@@ -1,4 +1,4 @@
-//! # fd-io — FireDrill's read-only I/O layer
+//! # fd-io: FireDrill's read-only I/O layer
 //!
 //! FireDrill is strictly read-only on every source and every backup
 //! destination. This crate is where that guarantee lives. Every other crate in
@@ -8,7 +8,7 @@
 //!
 //! 1. **Types.** [`SourcePath`] is the only way to name a file on a source or
 //!    backup, and it implements neither `AsRef<Path>` nor `Deref<Target=Path>`
-//!    nor `Into<PathBuf>` — so `fs::remove_file(&src)` does not compile.
+//!    nor `Into<PathBuf>`, so `fs::remove_file(&src)` does not compile.
 //!    [`ReadOnlyFile`] implements `Read + Seek` and not `Write`. No function
 //!    anywhere takes a `SourcePath` and writes. This makes source mutation
 //!    impossible *by accident*.
@@ -33,7 +33,7 @@
 //!
 //! Reading a file causes macOS to update its access time; that is the kernel's
 //! doing and there is no `O_NOATIME` here. Full Disk Access grants read *and*
-//! write, so macOS does not enforce this promise — these four layers do. See
+//! write, so macOS does not enforce this promise; these four layers do. See
 //! the README.
 
 #![forbid(unsafe_op_in_unsafe_fn)]

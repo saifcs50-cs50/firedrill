@@ -2,8 +2,8 @@
 //!
 //! Two sources, deliberately layered. The kernel's mount table (via
 //! `fd_io::mounts`) is authoritative and always available. `diskutil` adds
-//! hardware detail — bus, model, and crucially the *physical* disk behind a
-//! volume — and is treated as an enrichment that may be absent.
+//! hardware detail (bus, model, and crucially the *physical* disk behind a
+//! volume) and is treated as an enrichment that may be absent.
 //!
 //! If `diskutil` is missing or fails on a particular volume, that volume still
 //! appears with everything the kernel knew. A degraded answer is right; a

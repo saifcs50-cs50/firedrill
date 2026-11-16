@@ -1,5 +1,4 @@
--- ─────────────────────────────────────────────────────────────────────────────
--- 003_scan_context — Phase 1
+-- 003_scan_context (Phase 1)
 --
 -- What a scan could, and could not, see.
 --
@@ -12,6 +11,5 @@
 -- JSON, because the shape belongs to fd-core and is only ever read back whole.
 -- NULL means the scan predates this column, which the UI says out loud rather
 -- than rendering as "nothing was blocked".
--- ─────────────────────────────────────────────────────────────────────────────
 
 ALTER TABLE scans ADD COLUMN context TEXT;

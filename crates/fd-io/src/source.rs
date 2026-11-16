@@ -1,4 +1,4 @@
-//! Sources and backup destinations — readable, never writable.
+//! Sources and backup destinations: readable, never writable.
 //!
 //! # Safety layer 1: direction is encoded in the type system
 //!
@@ -40,7 +40,7 @@ impl ReadOnlyRoot {
     /// Open a directory as a read-only root.
     ///
     /// Fails if the path does not exist or is not a directory. Does not create
-    /// anything — a root that is not there is an error, never an invitation.
+    /// anything; a root that is not there is an error, never an invitation.
     pub fn open(path: &Path) -> Result<Self, IoError> {
         let canonical = path.canonicalize().map_err(|e| IoError::from_os(path, e))?;
         let meta = std::fs::metadata(&canonical).map_err(|e| IoError::from_os(&canonical, e))?;
@@ -67,7 +67,7 @@ impl ReadOnlyRoot {
     /// Accepts either a relative path or an absolute one already inside the
     /// root. The result is canonicalized and then verified to still be under
     /// the root, which is what defeats `..` traversal and symlinks pointing out
-    /// of the tree — the check happens *after* resolution, when it is real.
+    /// of the tree; the check happens *after* resolution, when it is real.
     pub fn resolve(&self, path: &Path) -> Result<SourcePath, IoError> {
         let joined = if path.is_absolute() {
             path.to_path_buf()

@@ -168,7 +168,7 @@ pub struct SelftestOutcome {
 ///
 /// The work happens on a blocking thread rather than on the async runtime. A
 /// selftest over a large folder takes minutes, and running it inline would stall
-/// every other command — including `cancel_running_work`, which would leave the
+/// every other command, including `cancel_running_work`, which would leave the
 /// Cancel button doing nothing. Any operation that takes significant I/O must
 /// stay cancellable, so it must not be the thing holding the runtime.
 #[tauri::command]

@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# ─────────────────────────────────────────────────────────────────────────────
 # Safety layer 3, as a script you can read.
 #
 # `crates/fd-io/tests/no_write_api.rs` enforces all of this under `cargo test`.
 # This script exists so a reviewer can see the same evidence in ten seconds
 # without reading Rust, and so the audit can be run against a working tree that
 # does not compile.
-# ─────────────────────────────────────────────────────────────────────────────
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

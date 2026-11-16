@@ -1,4 +1,4 @@
-//! `firedrill tools` — probe external tools and persist the result.
+//! `firedrill tools`: probe external tools and persist the result.
 
 use super::{app_support, heading};
 use fd_store::repo::tool_probes::{self, ToolProbeRow};

@@ -1,4 +1,4 @@
-//! Safety layer 4 — the empirical canary.
+//! Safety layer 4: the empirical canary.
 //!
 //! The type system (layer 1), the lints (layer 2), and the grep gates (layer 3)
 //! are all blind to a bug *inside* `fd-io` itself. This test is not: it
@@ -18,7 +18,7 @@ use std::io::Read;
 use std::path::Path;
 use std::time::SystemTime;
 
-/// Everything an accidental write would disturb — including inode and mode,
+/// Everything an accidental write would disturb, including inode and mode,
 /// which a naive size-and-mtime check would miss.
 #[derive(Debug, PartialEq, Eq)]
 struct Fingerprint {

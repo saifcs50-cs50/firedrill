@@ -15,7 +15,7 @@ pub struct VolumeSpace {
     /// Total size of the volume in bytes.
     pub total_bytes: u64,
     /// Bytes available to an unprivileged process. This is `f_bavail`, not
-    /// `f_bfree` — the difference is the root-reserved pool, which FireDrill
+    /// `f_bfree`; the difference is the root-reserved pool, which FireDrill
     /// must never count as usable.
     pub available_bytes: u64,
 }

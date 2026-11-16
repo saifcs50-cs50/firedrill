@@ -1,4 +1,4 @@
-//! `firedrill selftest <DIR>` — prove the read-only guarantee against real data.
+//! `firedrill selftest <DIR>`: prove the read-only guarantee against real data.
 //!
 //! A thin printer over [`fd_core::selftest`]. The proof itself lives in the
 //! engine so the terminal and the UI run the same one.
