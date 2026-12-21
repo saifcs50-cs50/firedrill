@@ -1,5 +1,7 @@
 # FireDrill
 
+[![test](https://github.com/saifcs50-cs50/firedrill/actions/workflows/test.yml/badge.svg)](https://github.com/saifcs50-cs50/firedrill/actions/workflows/test.yml)
+
 FireDrill is an experimental macOS tool that checks whether your backups can actually be restored. It reads the
 backups you already have and reports what it finds, with any recommendation as plain text. It never makes a backup
 or repairs anything, and it isn't a file recovery or undelete tool.
