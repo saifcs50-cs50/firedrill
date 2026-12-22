@@ -48,6 +48,9 @@ export interface SelftestOutcome {
   files_mismatched: number;
   duration_ms: number;
   skipped: Skipped;
+  files_too_large: number;
+  file_limit_reached: boolean;
+  restores_failed: number;
   source_unchanged: boolean;
   differences: string[];
   sandbox_residue: number;

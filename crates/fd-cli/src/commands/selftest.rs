@@ -40,7 +40,23 @@ pub fn run(target: Option<&str>) -> Result<(), String> {
     if report.skipped.other > 0 {
         println!("errored           {} entries", report.skipped.other);
     }
+    if report.files_too_large > 0 {
+        println!(
+            "too large         {} files over {}, not verified",
+            report.files_too_large,
+            human(selftest::DEFAULT_MAX_FILE_BYTES)
+        );
+    }
+    if report.file_limit_reached {
+        println!(
+            "file limit        stopped at {}; the rest were not checked",
+            selftest::DEFAULT_MAX_FILES
+        );
+    }
     println!("restored          {}", report.files_restored);
+    if report.restores_failed > 0 {
+        println!("restore failed    {}", report.restores_failed);
+    }
     println!("hash verified     {}", report.files_verified);
     println!("hash mismatched   {}", report.files_mismatched);
     println!("bytes moved       {}", human(report.bytes_moved));
@@ -74,10 +90,9 @@ pub fn run(target: Option<&str>) -> Result<(), String> {
     if report.is_partial() {
         // A partial proof must announce that it is partial.
         println!(
-            "\x1b[33m  Note: this proof covers {} files; {} more could not be read and were \
-             not verified.\x1b[0m",
-            report.files_fingerprinted,
-            report.skipped.total()
+            "\x1b[33m  Note: partial proof. {} files were restored and verified, not the \
+             whole folder.\x1b[0m",
+            report.files_verified
         );
     }
 
@@ -96,6 +111,12 @@ pub fn run(target: Option<&str>) -> Result<(), String> {
         );
     }
 
+    if report.restores_failed > 0 {
+        return Err(format!(
+            "{} files could not be restored",
+            report.restores_failed
+        ));
+    }
     if report.files_mismatched > 0 {
         return Err(format!(
             "{} files did not survive a restore intact",

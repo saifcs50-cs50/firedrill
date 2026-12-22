@@ -16,6 +16,12 @@ use std::fmt;
 use std::path::Path;
 use std::time::Instant;
 
+/// How many files one selftest samples.
+pub const DEFAULT_MAX_FILES: usize = 400;
+
+/// Files larger than this are left out of a selftest.
+pub const DEFAULT_MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
+
 /// Bounds, so pointing a selftest at a 4 TB volume is not a mistake measured in
 /// hours. A proof over a representative sample is the product's whole premise.
 #[derive(Debug, Clone, Copy)]
@@ -27,8 +33,8 @@ pub struct SelftestLimits {
 impl Default for SelftestLimits {
     fn default() -> Self {
         Self {
-            max_files: 400,
-            max_file_bytes: 64 * 1024 * 1024,
+            max_files: DEFAULT_MAX_FILES,
+            max_file_bytes: DEFAULT_MAX_FILE_BYTES,
         }
     }
 }
@@ -71,6 +77,12 @@ pub struct SelftestReport {
     pub duration_ms: u64,
     pub throughput_bytes_per_sec: u64,
     pub skipped: Skipped,
+    /// Files seen but left out for being over the size limit.
+    pub files_too_large: usize,
+    /// True when there were more files than the drill samples.
+    pub file_limit_reached: bool,
+    /// Fingerprinted files that could not be restored into the sandbox.
+    pub restores_failed: usize,
     /// True only if every fingerprinted file was byte-for-byte unchanged and
     /// nothing was added or removed.
     pub source_unchanged: bool,
@@ -86,7 +98,10 @@ pub struct SelftestReport {
 impl SelftestReport {
     /// Whether this run proves what it set out to prove.
     pub fn passed(&self) -> bool {
-        self.source_unchanged && self.files_mismatched == 0 && self.sandbox_residue == 0
+        self.source_unchanged
+            && self.files_mismatched == 0
+            && self.restores_failed == 0
+            && self.sandbox_residue == 0
     }
 
     /// Whether the proof covers only part of the target.
@@ -95,6 +110,10 @@ impl SelftestReport {
     /// claim is the failure mode this whole product is a reaction to.
     pub fn is_partial(&self) -> bool {
         self.skipped.total() > 0
+            || self.files_too_large > 0
+            || self.file_limit_reached
+            || self.restores_failed > 0
+            || self.stopped_early.is_some()
     }
 }
 
@@ -147,7 +166,12 @@ pub fn run(
     let root = ReadOnlyRoot::open(target).map_err(SelftestError::Target)?;
     let target_display = root.display().to_string();
 
-    let (before, skipped) = fingerprint(&root, limits, cancel);
+    let Walked {
+        files: before,
+        skipped,
+        too_large,
+        limit_reached,
+    } = fingerprint(&root, limits, cancel);
 
     if before.is_empty() {
         // Never report "nothing to verify" when the truth is "not allowed to
@@ -168,6 +192,7 @@ pub fn run(
     let mut restored = 0usize;
     let mut verified = 0usize;
     let mut mismatched = 0usize;
+    let mut failed = 0usize;
     let mut bytes = 0u64;
     let mut stopped_early = None;
 
@@ -178,6 +203,7 @@ pub fn run(
         }
 
         let Ok(source) = root.resolve(Path::new(relative)) else {
+            failed += 1;
             continue;
         };
 
@@ -196,7 +222,10 @@ pub fn run(
                 stopped_early = Some("cancelled".to_string());
                 break;
             }
-            Err(_) => continue,
+            Err(_) => {
+                failed += 1;
+                continue;
+            }
         };
         restored += 1;
         bytes = bytes.saturating_add(copy.size());
@@ -211,7 +240,8 @@ pub fn run(
             Err(_) => mismatched += 1,
         }
 
-        // Verify, hash, then delete; the sandbox never accumulates.
+        // Verify, hash, then delete; the sandbox never accumulates. A failed
+        // delete is not ignored for good: it shows up as `sandbox_residue`.
         let _ = copy.delete();
     }
 
@@ -222,7 +252,7 @@ pub fn run(
         0
     };
 
-    let (after, _) = fingerprint(&root, limits, &CancelToken::new());
+    let after = fingerprint(&root, limits, &CancelToken::new()).files;
     let differences = compare(&before, &after);
 
     Ok(SelftestReport {
@@ -235,6 +265,9 @@ pub fn run(
         duration_ms: elapsed.as_millis() as u64,
         throughput_bytes_per_sec: throughput,
         skipped,
+        files_too_large: too_large,
+        file_limit_reached: limit_reached,
+        restores_failed: failed,
         source_unchanged: differences.is_empty(),
         differences,
         sandbox_residue: sandbox.usage().unwrap_or(0),
@@ -243,13 +276,19 @@ pub fn run(
     })
 }
 
-fn fingerprint(
-    root: &ReadOnlyRoot,
-    limits: SelftestLimits,
-    cancel: &CancelToken,
-) -> (BTreeMap<String, Fingerprint>, Skipped) {
+/// What one pass over the target found, and what it left out.
+struct Walked {
+    files: BTreeMap<String, Fingerprint>,
+    skipped: Skipped,
+    too_large: usize,
+    limit_reached: bool,
+}
+
+fn fingerprint(root: &ReadOnlyRoot, limits: SelftestLimits, cancel: &CancelToken) -> Walked {
     let mut out = BTreeMap::new();
     let mut skipped = Skipped::default();
+    let mut too_large = 0;
+    let mut limit_reached = false;
 
     for entry in root.walk(WalkOptions::files(), cancel) {
         let entry = match entry {
@@ -267,8 +306,16 @@ fn fingerprint(
             }
         };
 
-        if !entry.meta.is_file || entry.meta.is_symlink || entry.meta.size > limits.max_file_bytes {
+        if !entry.meta.is_file || entry.meta.is_symlink {
             continue;
+        }
+        if entry.meta.size > limits.max_file_bytes {
+            too_large += 1;
+            continue;
+        }
+        if out.len() >= limits.max_files {
+            limit_reached = true;
+            break;
         }
         let Some(relative) = entry.path.relative_display(root) else {
             continue;
@@ -291,12 +338,13 @@ fn fingerprint(
             Err(IoError::Cancelled) => break,
             Err(_) => skipped.other += 1,
         }
-
-        if out.len() >= limits.max_files {
-            break;
-        }
     }
-    (out, skipped)
+    Walked {
+        files: out,
+        skipped,
+        too_large,
+        limit_reached,
+    }
 }
 
 fn hash_of(path: &SourcePath, cancel: &CancelToken) -> Result<String, IoError> {

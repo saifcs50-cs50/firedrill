@@ -118,6 +118,17 @@ impl Sandbox {
         Ok(total)
     }
 
+    /// Restored copies still on disk. Anything above zero between drills means
+    /// a delete failed or a run was killed; `purge` removes them.
+    pub fn leftover_files(&self) -> u64 {
+        walkdir::WalkDir::new(&self.root)
+            .follow_links(false)
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| !entry.file_type().is_dir())
+            .count() as u64
+    }
+
     /// Free space on the volume holding the sandbox.
     pub fn free_space(&self) -> Result<u64, SpaceError> {
         Ok(space::volume_space(&self.root)?.available_bytes)
@@ -184,12 +195,12 @@ impl Sandbox {
         let canonical = match target.canonicalize() {
             Ok(c) => c,
             Err(e) => {
-                let _ = raw::remove_file(&target);
+                remove_or_warn(&target);
                 return Err(IoError::from_os(&target, e));
             }
         };
         if !canonical.starts_with(&self.root) {
-            let _ = raw::remove_file(&target);
+            remove_or_warn(&target);
             return Err(IoError::SandboxEscape {
                 path: canonical.display().to_string(),
                 root: self.root.display().to_string(),
@@ -204,7 +215,7 @@ impl Sandbox {
             }),
             Err(e) => {
                 drop(writer);
-                let _ = raw::remove_file(&canonical);
+                remove_or_warn(&canonical);
                 Err(e)
             }
         }
@@ -332,6 +343,18 @@ impl Sandbox {
     }
 }
 
+/// Best-effort cleanup for paths where there is no error to return (`Drop`, or
+/// an earlier error that matters more). A failure is printed rather than
+/// swallowed, because it leaves restored data on disk until the next purge.
+fn remove_or_warn(path: &Path) {
+    if let Err(error) = raw::remove_file(path) {
+        eprintln!(
+            "firedrill: could not delete restored copy {}: {error}. Run `firedrill sandbox purge`.",
+            path.display()
+        );
+    }
+}
+
 fn copy_stream(
     from: &SourcePath,
     writer: &mut std::fs::File,
@@ -426,7 +449,7 @@ impl SandboxFile {
 impl Drop for SandboxFile {
     fn drop(&mut self) {
         if !self.released {
-            let _ = raw::remove_file(self.path.as_path());
+            remove_or_warn(self.path.as_path());
         }
     }
 }

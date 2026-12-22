@@ -149,6 +149,75 @@ fn the_file_limit_is_honoured_and_the_result_says_it_is_partial() {
     assert_eq!(report.files_fingerprinted, 5);
     assert_eq!(report.files_verified, 5);
     assert!(report.passed());
+    assert!(report.file_limit_reached);
+    assert!(report.is_partial(), "{report:?}");
+}
+
+#[test]
+fn a_folder_exactly_at_the_file_limit_is_not_partial() {
+    let source = source_tree();
+    let support = tempfile::tempdir().expect("temp");
+    let sandbox = sandbox_in(support.path());
+
+    let report = selftest::run(
+        source.path(),
+        &sandbox,
+        SelftestLimits {
+            max_files: 4,
+            max_file_bytes: 64 * 1024 * 1024,
+        },
+        &CancelToken::new(),
+    )
+    .expect("selftest");
+
+    assert!(!report.file_limit_reached);
+    assert!(!report.is_partial(), "{report:?}");
+}
+
+#[test]
+fn a_file_over_the_size_limit_makes_the_result_partial() {
+    let source = source_tree();
+    let support = tempfile::tempdir().expect("temp");
+    let sandbox = sandbox_in(support.path());
+
+    let report = selftest::run(
+        source.path(),
+        &sandbox,
+        SelftestLimits {
+            max_files: 400,
+            max_file_bytes: 1024,
+        },
+        &CancelToken::new(),
+    )
+    .expect("selftest");
+
+    assert_eq!(report.files_too_large, 1);
+    assert!(report.is_partial(), "{report:?}");
+}
+
+#[test]
+fn a_restore_that_fails_is_counted_and_is_not_a_pass() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let source = source_tree();
+    let support = tempfile::tempdir().expect("temp");
+    let sandbox = sandbox_in(support.path());
+    let root = PathBuf::from(sandbox.display());
+    fs::set_permissions(&root, fs::Permissions::from_mode(0o500)).expect("lock sandbox");
+
+    let report = selftest::run(
+        source.path(),
+        &sandbox,
+        SelftestLimits::default(),
+        &CancelToken::new(),
+    );
+    fs::set_permissions(&root, fs::Permissions::from_mode(0o700)).expect("unlock sandbox");
+    let report = report.expect("selftest");
+
+    assert_eq!(report.restores_failed, 4);
+    assert_eq!(report.files_verified, 0);
+    assert!(!report.passed(), "{report:?}");
+    assert!(report.is_partial());
 }
 
 #[test]
@@ -203,6 +272,7 @@ fn cancelling_mid_drill_records_why_it_stopped() {
         "a drill that could not complete must record why: {report:?}"
     );
     assert!(report.files_restored < report.files_fingerprinted);
+    assert!(report.is_partial(), "{report:?}");
     assert!(
         report.source_unchanged,
         "stopping early must still leave the source untouched"

@@ -35,7 +35,7 @@
     ],
     "category": "Utility",
     "shortDescription": "Prove your backups are actually restorable",
-    "longDescription": "Backup software tells you the copy succeeded. FireDrill proves the data comes back: it test-restores real files to a sandbox, verifies them byte-for-byte, and produces a dated report of your actual recoverability.",
+    "longDescription": "Backup software tells you the copy succeeded. FireDrill proves the data comes back: it restores a sample of real files into a sandbox and checks them byte-for-byte, without writing to your files or backups.",
     "macOS": {
       "minimumSystemVersion": "11.0",
       "entitlements": "entitlements.plist"

@@ -36,7 +36,14 @@ impl AppState {
         let sandbox = Sandbox::create(&support_dir, config)?;
 
         // Clear anything a previous run left behind before doing anything else.
-        let _ = sandbox.purge();
+        // A failure must not stop the app opening, so it is printed instead.
+        match sandbox.purge() {
+            Ok(report) if report.errors > 0 => {
+                eprintln!("firedrill: {} sandbox entries could not be removed", report.errors);
+            }
+            Ok(_) => {}
+            Err(error) => eprintln!("firedrill: sandbox purge failed: {error}"),
+        }
 
         Ok(Self {
             support_dir,

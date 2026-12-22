@@ -27,9 +27,11 @@ async function loadEnvironment(): Promise<void> {
 
 async function loadSandbox(): Promise<void> {
   const facts = element("sandbox-facts");
-  facts.replaceChildren();
   try {
     const state = await api.sandboxState();
+    // Clear after the await, so overlapping reloads cannot stack rows or notes.
+    facts.replaceChildren();
+    facts.parentElement?.querySelector(".note")?.remove();
     const rows: [string, string][] = [
       ["Path", state.path],
       ["In use", state.in_use_human],
@@ -54,6 +56,7 @@ async function loadSandbox(): Promise<void> {
       facts.after(note);
     }
   } catch (error) {
+    facts.replaceChildren();
     const dd = document.createElement("dd");
     dd.className = "error";
     dd.append(text(String(error)));
@@ -107,6 +110,24 @@ function metric(value: string, label: string): HTMLElement {
   return box;
 }
 
+function partialReason(outcome: SelftestOutcome): string {
+  const { denied, other } = outcome.skipped;
+  const reasons = [
+    `This proof covers ${outcome.files_verified} files, not the whole folder.`,
+  ];
+  if (denied + other > 0) reasons.push(`${denied + other} could not be read.`);
+  if (denied > 0) {
+    reasons.push("macOS denied access: grant Full Disk Access in System Settings.");
+  }
+  if (outcome.files_too_large > 0) {
+    reasons.push(`${outcome.files_too_large} were over the size limit.`);
+  }
+  if (outcome.file_limit_reached) {
+    reasons.push("The file limit was reached, so the rest were not checked.");
+  }
+  return reasons.join(" ");
+}
+
 function renderOutcome(outcome: SelftestOutcome): void {
   const panel = element("selftest-result");
   panel.replaceChildren();
@@ -124,17 +145,22 @@ function renderOutcome(outcome: SelftestOutcome): void {
     verdict.append(
       text(`✗ ${outcome.files_mismatched} files did not survive a restore intact`),
     );
-  } else if (outcome.partial) {
+  } else if (outcome.restores_failed > 0) {
+    verdict.classList.add("bad");
+    verdict.append(text(`✗ ${outcome.restores_failed} files could not be restored`));
+  } else if (outcome.files_verified === 0) {
     verdict.classList.add("partial");
-    verdict.append(text(`✓ ${outcome.files_fingerprinted} files verified, unchanged`));
+    verdict.append(text("Nothing was verified"));
   } else {
-    verdict.classList.add("ok");
-    verdict.append(text(`✓ ${outcome.files_fingerprinted} files verified, unchanged`));
+    verdict.classList.add(outcome.partial ? "partial" : "ok");
+    verdict.append(text(`✓ ${outcome.files_verified} files verified, unchanged`));
   }
 
-  const detail = document.createElement("small");
-  detail.append(text("size, mtime, inode, mode and SHA-256 all identical"));
-  verdict.append(detail);
+  if (outcome.source_unchanged) {
+    const detail = document.createElement("small");
+    detail.append(text("source unchanged: size, mtime, inode, mode and SHA-256"));
+    verdict.append(detail);
+  }
   panel.append(verdict);
 
   const metrics = document.createElement("div");
@@ -159,20 +185,11 @@ function renderOutcome(outcome: SelftestOutcome): void {
     panel.append(list);
   }
 
-  // A partial proof must announce that it is partial.
+  // A partial proof must announce that it is partial, and say why.
   if (outcome.partial) {
     const note = document.createElement("p");
     note.className = "note";
-    const skippedTotal = outcome.skipped.denied + outcome.skipped.other;
-    note.append(
-      text(
-        `This proof covers ${outcome.files_fingerprinted} files. ` +
-          `${skippedTotal} more could not be read and were not verified` +
-          (outcome.skipped.denied > 0
-            ? " — macOS denied access. Grant Full Disk Access in System Settings."
-            : "."),
-      ),
-    );
+    note.append(text(partialReason(outcome)));
     panel.append(note);
   }
 

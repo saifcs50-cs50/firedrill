@@ -39,6 +39,11 @@ pub fn run() -> Result<(), String> {
         Ok(sandbox) => {
             println!("path              {}", sandbox.display());
             println!("in use            {}", human(sandbox.usage().unwrap_or(0)));
+            let leftover = sandbox.leftover_files();
+            println!("leftover files    {leftover}");
+            if leftover > 0 {
+                println!("                  run `firedrill sandbox purge` to delete them");
+            }
             match sandbox.free_space() {
                 Ok(free) => println!("volume free       {}", human(free)),
                 Err(e) => println!("volume free       unknown ({e})"),

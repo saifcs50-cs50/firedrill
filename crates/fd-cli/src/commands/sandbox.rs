@@ -34,6 +34,8 @@ fn report(sandbox: &Sandbox, config: SandboxConfig) -> Result<(), String> {
     heading("Restore sandbox");
     println!("path              {}", sandbox.display());
     println!("in use            {}", human(usage));
+    let leftover = sandbox.leftover_files();
+    println!("leftover files    {leftover}");
     println!("cap               {}", human(config.cap_bytes));
     println!("volume free       {}", human(free));
     println!("free-space floor  {}", human(config.free_space_floor_bytes));
@@ -48,7 +50,7 @@ fn report(sandbox: &Sandbox, config: SandboxConfig) -> Result<(), String> {
     if allowance == 0 {
         println!("Drills will abort until space is freed or the floor is lowered.");
     }
-    if usage > 0 {
+    if leftover > 0 {
         println!("\nRun `firedrill sandbox purge` to empty it.");
     }
     Ok(())

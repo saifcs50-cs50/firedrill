@@ -218,3 +218,45 @@ fn a_sandbox_directory_replaced_by_a_symlink_is_refused() {
         "and nothing about the target is disturbed"
     );
 }
+
+#[test]
+#[allow(clippy::disallowed_methods)] // locks a directory to force the delete to fail
+fn a_copy_that_cannot_be_deleted_is_counted_as_left_over() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let source = tempfile::tempdir().expect("temp");
+    let file = source.path().join("keep.txt");
+    common::write_file(&file, b"contents");
+    let support = common::app_support();
+    let sandbox = Sandbox::create(
+        support.path(),
+        SandboxConfig {
+            cap_bytes: 1024 * 1024,
+            free_space_floor_bytes: 1024,
+        },
+    )
+    .expect("sandbox");
+    assert_eq!(sandbox.leftover_files(), 0);
+
+    let root = ReadOnlyRoot::open(source.path()).expect("root");
+    let from = root
+        .resolve(std::path::Path::new("keep.txt"))
+        .expect("resolve");
+    let reservation = sandbox.reserve(8).expect("reserve");
+    let copy = sandbox
+        .restore_copy(
+            &reservation,
+            &from,
+            &CancelToken::new(),
+            &fd_io::no_progress,
+        )
+        .expect("restore");
+
+    let locked = std::path::PathBuf::from(sandbox.display());
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o500)).expect("lock");
+    drop(copy);
+    let leftover = sandbox.leftover_files();
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o700)).expect("unlock");
+
+    assert_eq!(leftover, 1);
+}
