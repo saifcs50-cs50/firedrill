@@ -9,7 +9,7 @@ mod commands;
 use std::process::ExitCode;
 
 const USAGE: &str = "\
-firedrill — prove your backups are actually restorable
+firedrill: read-only backup checks for macOS
 
 USAGE:
     firedrill <COMMAND>

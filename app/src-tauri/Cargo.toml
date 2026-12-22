@@ -2,8 +2,8 @@
 name = "firedrill-app"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.85"
-description = "FireDrill — prove your backups are actually restorable"
+rust-version = "1.97"
+description = "FireDrill: read-only backup checks for macOS"
 license = "MIT"
 
 # Its own workspace root. The Tauri app is excluded from the engine workspace
